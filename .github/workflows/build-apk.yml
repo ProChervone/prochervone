@@ -19,12 +19,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Generate Gradle Wrapper and Build APK
+      - name: Strip BOM and Build APK with Gradle 8.7
         working-directory: ${{ github.workspace }}
         run: |
-          gradle wrapper --gradle-version 8.7 --distribution-type all --no-daemon
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          find . -type f \( -name "*.gradle" -o -name "*.properties" -o -name "*.xml" -o -name "*.java" \) -exec sed -i '1s/^\xEF\xBB\xBF//' {} +
+          curl -sL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          /tmp/gradle-8.7/bin/gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
